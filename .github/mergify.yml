@@ -160,7 +160,7 @@ pull_request_rules:
   - name: Add needs-dco label when DCO check failed
     conditions:
       - or: *BRANCHES
-      - -status-success=DCO
+      - -check-success=DCO
     actions:
       label:
         remove:
@@ -174,7 +174,7 @@ pull_request_rules:
   - name: Add dco-passed label when DCO check passed
     conditions:
       - or: *BRANCHES
-      - status-success=DCO
+      - check-success=DCO
     actions:
       label:
         remove:
@@ -190,9 +190,14 @@ pull_request_rules:
   - name: Test passed for code changed on master 
     conditions:
       - *MASTER_BRANCH
-      - *WHEN_MASTER_BUILD_UT_COV_GATE_SUCCESS
-      - or: *WHEN_GO_SDK_STATUS_SUCCESS
-      - or: *WHEN_E2E_TEST_SUCCESS
+      - check-success=ci-v2/build-ut-cov
+      - or:
+          - 'check-success=go-sdk'
+          - 'check-success=milvus-sdk-go'
+          - 'check-success=ci-v2/go-sdk'
+      - or:
+          - 'check-success=cpu-e2e'
+          - 'check-success=ci-v2/e2e-default'
       # - 'status-success=codecov/patch'
       # - 'status-success=codecov/project'
     actions:
@@ -203,13 +208,28 @@ pull_request_rules:
   - name: Test passed for code changed on 2.* branch
     conditions:
       - *2X_BRANCH
-      - or: *WHEN_BUILD_SUCCESS
+      - or:
+          - 'check-success=Build and test AMD64 Ubuntu 22.04'
+          - 'check-success=ci-v2/build'
       # 2.* skip WHEN_GO_SDK_STATUS_SUCCESS
-      - or: *WHEN_CPP_UNIT_TEST_SUCCESS
-      - or: *WHEN_GO_UNIT_TEST_SUCCESS
-      - or: *WHEN_INTEGRATION_UNIT_TEST_SUCCESS
-      - or: *WHEN_E2E_TEST_SUCCESS
-      - or: *WHEN_CODE_CHECK_UBUNTU_SUCCESS
+      - or:
+          - 'check-success=cpp-unit-test'
+          - 'check-success=UT for Cpp'
+          - 'check-success=ci-v2/ut-cpp'
+      - or:
+          - 'check-success=go-unit-test'
+          - 'check-success=UT for Go'
+          - 'check-success=ci-v2/ut-go'
+      - or:
+          - 'check-success=integration-test'
+          - 'check-success=Integration Test'
+          - 'check-success=ci-v2/integration-test'
+      - or:
+          - 'check-success=cpu-e2e'
+          - 'check-success=ci-v2/e2e-default'
+      - or:
+          - 'check-success=Code Checker AMD64 Ubuntu 22.04'
+          - 'check-success=ci-v2/code-check'
       # - 'status-success=codecov/patch'
       # - 'status-success=codecov/project'
     actions:
@@ -220,9 +240,14 @@ pull_request_rules:
   - name: Test passed for code changed on 3.0 branch
     conditions:
       - *3X_BRANCH
-      - or: *WHEN_BUILD_UT_COV_SUCCESS
-      - or: *WHEN_E2E_AMD_SUCCESS
-      - or: *WHEN_GO_SDK_STATUS_SUCCESS
+      - or:
+          - 'check-success=ci-v2/build-ut-cov'
+      - or:
+          - 'check-success=ci-v2/e2e-amd'
+      - or:
+          - 'check-success=go-sdk'
+          - 'check-success=milvus-sdk-go'
+          - 'check-success=ci-v2/go-sdk'
     actions:
       label:
         add:
@@ -235,7 +260,9 @@ pull_request_rules:
         - *MASTER_BRANCH
         - *2X_BRANCH
       - -files~=^(?!tests\/python_client).+
-      - or: *WHEN_E2E_TEST_SUCCESS
+      - or:
+          - 'check-success=cpu-e2e'
+          - 'check-success=ci-v2/e2e-default'
     actions:
       label:
         add:
@@ -245,7 +272,8 @@ pull_request_rules:
     conditions:
       - *3X_BRANCH
       - -files~=^(?!tests\/python_client).+
-      - or: *WHEN_E2E_AMD_SUCCESS
+      - or:
+          - 'check-success=ci-v2/e2e-amd'
     actions:
       label:
         add:
@@ -265,7 +293,9 @@ pull_request_rules:
       - or:
         - *MASTER_BRANCH
         - *2X_BRANCH
-      - or: *WHEN_E2E_TEST_SUCCESS
+      - or:
+          - 'check-success=cpu-e2e'
+          - 'check-success=ci-v2/e2e-default'
       - *no_source_code_files
     actions:
       label:
@@ -275,7 +305,8 @@ pull_request_rules:
   - name: Test passed for non source code changed on 3.0
     conditions:
       - *3X_BRANCH
-      - or: *WHEN_E2E_AMD_SUCCESS
+      - or:
+          - 'check-success=ci-v2/e2e-amd'
       - *no_source_code_files
     actions:
       label:
@@ -286,7 +317,7 @@ pull_request_rules:
     conditions:
       - *MASTER_BRANCH
       - *only_go_unittest_files
-      - *WHEN_MASTER_GO_UNIT_BUILD_UT_COV_GATE_SUCCESS
+      - check-success=ci-v2/build-ut-cov
     actions:
       label:
         add:
@@ -296,9 +327,16 @@ pull_request_rules:
     conditions:
       - *2X_BRANCH
       - *only_go_unittest_files
-      - or: *WHEN_BUILD_SUCCESS
-      - or: *WHEN_CODE_CHECK_UBUNTU_SUCCESS
-      - or: *WHEN_GO_UNIT_TEST_SUCCESS
+      - or:
+          - 'check-success=Build and test AMD64 Ubuntu 22.04'
+          - 'check-success=ci-v2/build'
+      - or:
+          - 'check-success=Code Checker AMD64 Ubuntu 22.04'
+          - 'check-success=ci-v2/code-check'
+      - or:
+          - 'check-success=go-unit-test'
+          - 'check-success=UT for Go'
+          - 'check-success=ci-v2/ut-go'
     actions:
       label:
         add:
@@ -308,7 +346,8 @@ pull_request_rules:
     conditions:
       - *3X_BRANCH
       - *only_go_unittest_files
-      - or: *WHEN_BUILD_UT_COV_SUCCESS
+      - or:
+          - 'check-success=ci-v2/build-ut-cov'
     actions:
       label:
         add:
@@ -339,7 +378,7 @@ pull_request_rules:
     conditions:
       - *MASTER_BRANCH
       - title~=\[skip e2e\]
-      - *WHEN_MASTER_BUILD_UT_COV_GATE_SUCCESS
+      - check-success=ci-v2/build-ut-cov
       - *source_code_files
     actions:
       label:
@@ -349,12 +388,25 @@ pull_request_rules:
   - name: Test passed for skip e2e when source code changed on 2.* branch
     conditions:
       - *2X_BRANCH
-      - or: *WHEN_BUILD_SUCCESS
+      - or:
+          - 'check-success=Build and test AMD64 Ubuntu 22.04'
+          - 'check-success=ci-v2/build'
       - title~=\[skip e2e\]
-      - or: *WHEN_CPP_UNIT_TEST_SUCCESS
-      - or: *WHEN_GO_UNIT_TEST_SUCCESS
-      - or: *WHEN_INTEGRATION_UNIT_TEST_SUCCESS
-      - or: *WHEN_CODE_CHECK_UBUNTU_SUCCESS
+      - or:
+          - 'check-success=cpp-unit-test'
+          - 'check-success=UT for Cpp'
+          - 'check-success=ci-v2/ut-cpp'
+      - or:
+          - 'check-success=go-unit-test'
+          - 'check-success=UT for Go'
+          - 'check-success=ci-v2/ut-go'
+      - or:
+          - 'check-success=integration-test'
+          - 'check-success=Integration Test'
+          - 'check-success=ci-v2/integration-test'
+      - or:
+          - 'check-success=Code Checker AMD64 Ubuntu 22.04'
+          - 'check-success=ci-v2/code-check'
       - *source_code_files
     actions:
       label:
@@ -365,7 +417,8 @@ pull_request_rules:
     conditions:
       - *3X_BRANCH
       - title~=\[skip e2e\]
-      - or: *WHEN_BUILD_UT_COV_SUCCESS
+      - or:
+          - 'check-success=ci-v2/build-ut-cov'
       - *source_code_files
     actions:
       label:
@@ -387,8 +440,8 @@ pull_request_rules:
       - label=ci-passed
       - not:
           or:
-            - status-success=cpu-e2e
-            - status-success=ci-v2/e2e-default
+            - check-success=cpu-e2e
+            - check-success=ci-v2/e2e-default
     actions:
       label:
         remove:
@@ -400,7 +453,7 @@ pull_request_rules:
       - -files~=^(?!tests\/python_client).+
       - label!=manual-pass
       - label=ci-passed
-      - -status-success=ci-v2/e2e-amd
+      - -check-success=ci-v2/e2e-amd
     actions:
       label:
         remove:
@@ -421,23 +474,23 @@ pull_request_rules:
       - *source_code_files
       - or:
         # build-ut-cov is required for every source-code pass path.
-        - *WHEN_MASTER_BUILD_UT_COV_GATE_NOT_SUCCESS
+        - -check-success=ci-v2/build-ut-cov
         # Go SDK and E2E are required only for regular source-code changes.
         - and:
             - -title~=\[skip e2e\]
             - *morethan_go_unittest_files
             - not:
                 or:
-                  - status-success=go-sdk
-                  - status-success=milvus-sdk-go
-                  - status-success=ci-v2/go-sdk
+                  - check-success=go-sdk
+                  - check-success=milvus-sdk-go
+                  - check-success=ci-v2/go-sdk
         - and:
             - -title~=\[skip e2e\]
             - *morethan_go_unittest_files
             - not:
                 or:
-                  - status-success=cpu-e2e
-                  - status-success=ci-v2/e2e-default
+                  - check-success=cpu-e2e
+                  - check-success=ci-v2/e2e-default
     actions:
       label:
         remove:
@@ -453,40 +506,40 @@ pull_request_rules:
         # Build, Go UT, and code check are required for every source-code pass path.
         - not:
             or:
-              - status-success=Build and test AMD64 Ubuntu 22.04
-              - status-success=ci-v2/build
+              - check-success=Build and test AMD64 Ubuntu 22.04
+              - check-success=ci-v2/build
         - not:
             or:
-              - status-success=go-unit-test
-              - status-success=UT for Go
-              - status-success=ci-v2/ut-go
+              - check-success=go-unit-test
+              - check-success=UT for Go
+              - check-success=ci-v2/ut-go
         - not:
             or:
-              - status-success=Code Checker AMD64 Ubuntu 22.04
-              - status-success=ci-v2/code-check
+              - check-success=Code Checker AMD64 Ubuntu 22.04
+              - check-success=ci-v2/code-check
         # Cpp UT and integration are not required for Go-unit-test-only changes.
         - and:
             - *morethan_go_unittest_files
             - not:
                 or:
-                  - status-success=cpp-unit-test
-                  - status-success=UT for Cpp
-                  - status-success=ci-v2/ut-cpp
+                  - check-success=cpp-unit-test
+                  - check-success=UT for Cpp
+                  - check-success=ci-v2/ut-cpp
         - and:
             - *morethan_go_unittest_files
             - not:
                 or:
-                  - status-success=integration-test
-                  - status-success=Integration Test
-                  - status-success=ci-v2/integration-test
+                  - check-success=integration-test
+                  - check-success=Integration Test
+                  - check-success=ci-v2/integration-test
         # E2E is required only for regular source-code changes.
         - and:
             - -title~=\[skip e2e\]
             - *morethan_go_unittest_files
             - not:
                 or:
-                  - status-success=cpu-e2e
-                  - status-success=ci-v2/e2e-default
+                  - check-success=cpu-e2e
+                  - check-success=ci-v2/e2e-default
     actions:
       label:
         remove:
@@ -500,20 +553,20 @@ pull_request_rules:
       - *source_code_files
       - or:
         # build-ut-cov is required for every source-code pass path.
-        - -status-success=ci-v2/build-ut-cov
+        - -check-success=ci-v2/build-ut-cov
         # Go SDK and E2E are required only for regular source-code changes.
         - and:
             - -title~=\[skip e2e\]
             - *morethan_go_unittest_files
             - not:
                 or:
-                  - status-success=go-sdk
-                  - status-success=milvus-sdk-go
-                  - status-success=ci-v2/go-sdk
+                  - check-success=go-sdk
+                  - check-success=milvus-sdk-go
+                  - check-success=ci-v2/go-sdk
         - and:
             - -title~=\[skip e2e\]
             - *morethan_go_unittest_files
-            - -status-success=ci-v2/e2e-amd
+            - -check-success=ci-v2/e2e-amd
     actions:
       label:
         remove:
